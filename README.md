@@ -9,6 +9,11 @@
 - 🎒 招领信息发布、编辑、删除、搜索、按状态筛选
 - 💬 站内消息：未读列表、未读数量、标记已读
 - 🖼️ 图片上传（格式与大小校验）
+- 🤝 认领归还闭环：发起认领 → 对方审核（通过/拒绝）→ 确认归还，全流程状态可追踪
+- 🎯 智能匹配：基于「地点相似 + 关键词重叠 + 时间接近」的加权打分，为失物推荐相似招领（反向亦可）
+- 🛡️ 资源级鉴权：失物/招领的修改、删除，认领的审核与归还，仅限本人操作（越权返回 403）
+- 📘 在线接口文档：Swagger / OpenAPI 3（`/swagger-ui.html`）
+- ✅ 单元测试：Service 层（Mockito）+ Controller 层（MockMvc）
 - 🌐 响应式前端页面（原生 HTML/CSS/JS）
 
 ## 技术栈
@@ -21,6 +26,8 @@
 | 数据库 | MySQL 8 |
 | 鉴权 | JJWT 0.11.5 (HS512) |
 | 构建 | Maven |
+| 接口文档 | springdoc-openapi 1.7（Swagger UI / OpenAPI 3） |
+| 测试 | JUnit 5、Mockito、Spring MockMvc |
 
 ## 项目结构
 
@@ -108,10 +115,31 @@ java -jar target/lost-found-platform-0.0.1-SNAPSHOT.jar
 | 用户 | GET | `/api/users/{id}` | 按 ID 查询用户 |
 | 失物 | GET | `/api/lost-items` | 列表 |
 | 失物 | GET | `/api/lost-items/search?keyword=` | 搜索 |
-| 失物 | POST/PUT/DELETE | `/api/lost-items` | 增改删 |
+| 失物 | POST/PUT/DELETE | `/api/lost-items` | 增改删（需登录，仅本人） |
 | 招领 | GET | `/api/found-items` | 列表 |
+| 招领 | POST/PUT/DELETE | `/api/found-items` | 增改删（需登录，仅本人） |
+| 认领 | POST | `/api/claims` | 发起认领申请 |
+| 认领 | GET | `/api/claims/mine` | 我发起的认领 |
+| 认领 | GET | `/api/claims/todo` | 待我审核的认领 |
+| 认领 | PUT | `/api/claims/{id}/approve` | 审核通过 |
+| 认领 | PUT | `/api/claims/{id}/reject` | 审核拒绝 |
+| 认领 | PUT | `/api/claims/{id}/return` | 确认归还 |
+| 匹配 | GET | `/api/match/lost/{id}` | 为失物推荐相似招领 |
+| 匹配 | GET | `/api/match/found/{id}` | 为招领推荐相似失物 |
 | 消息 | GET | `/api/messages` | 当前用户消息 |
 | 上传 | POST | `/api/upload/image` | 上传图片 |
+
+### 在线接口文档（Swagger）
+
+启动后访问 <http://localhost:8080/swagger-ui.html>，OpenAPI JSON 位于 `/v3/api-docs`。点击右上角 **Authorize** 填入登录返回的 JWT 即可调试受保护接口。
+
+### 运行测试
+
+```bash
+mvnw.cmd test
+```
+
+覆盖智能匹配算法（地点/关键词/时间各维度打分）、认领归还状态流转与越权拦截、控制器接口鉴权分支。
 
 ## 安全说明
 

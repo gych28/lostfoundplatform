@@ -69,6 +69,22 @@ CREATE TABLE IF NOT EXISTS message (
     FOREIGN KEY (user_id) REFERENCES user(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='消息表';
 
+-- 创建认领/归还记录表
+CREATE TABLE IF NOT EXISTS claim (
+    id BIGINT NOT NULL AUTO_INCREMENT COMMENT '主键',
+    lost_item_id BIGINT COMMENT '失物ID',
+    found_item_id BIGINT COMMENT '招领ID',
+    applicant_id BIGINT NOT NULL COMMENT '申请人ID',
+    owner_id BIGINT NOT NULL COMMENT '审核人ID（对方物品发布者）',
+    message VARCHAR(500) COMMENT '认领说明/佐证',
+    status TINYINT DEFAULT 0 COMMENT '状态：0-待审核 1-已通过 2-已拒绝 3-已归还',
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    PRIMARY KEY (id),
+    KEY idx_applicant (applicant_id),
+    KEY idx_owner (owner_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='认领归还记录表';
+
 -- ------------------------------------------------------------
 -- 示例数据（仅本地演示，请勿用于生产）
 -- 演示账号密码统一为: demo1234（首次登录后请及时修改）

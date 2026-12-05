@@ -7,9 +7,9 @@ import java.util.List;
 public interface FoundItemService {
     FoundItem findById(Long id);
     List<FoundItem> findAll();
-    FoundItem create(FoundItem foundItem);
-    FoundItem update(FoundItem foundItem);
-    void delete(Long id);
+    FoundItem create(Long operatorId, FoundItem foundItem);
+    FoundItem update(Long operatorId, FoundItem foundItem);
+    void delete(Long operatorId, Long id);
     List<FoundItem> search(String keyword);
     List<FoundItem> findByStatus(Integer status);
 }
