@@ -144,7 +144,9 @@ java -jar target/lost-found-platform-0.0.1-SNAPSHOT.jar
 mvnw.cmd test
 ```
 
-覆盖智能匹配算法（地点/关键词/时间各维度打分）、认领归还状态流转与越权拦截、控制器接口鉴权分支。
+覆盖智能匹配算法（地点/关键词/时间各维度打分）、认领归还状态流转与越权拦截、控制器接口鉴权分支、登录响应不泄露密码哈希，共 30 个用例。
+
+> 已完成真实 MySQL 环境端到端验证：注册 → 登录 → 发布失物/招领 → 智能匹配 → 认领 → 审核 → 确认归还 → 物品状态级联更新，全流程通过。
 
 ## 安全说明
 
@@ -153,6 +155,11 @@ mvnw.cmd test
 - JWT 密钥、数据库口令等敏感配置全部通过环境变量注入，不入库、不提交。
 - 跨域策略按白名单配置（`cors.allowed-origins`），不使用通配符来源。
 - 图片上传校验扩展名与文件大小（≤5MB），上传文件不纳入版本控制。
+
+## 常见问题
+
+- **带下划线字段映射为 null（如 `userId`、`foundTime`）**：项目通过 `application.yml` 的 `mybatis.configuration.map-underscore-to-camel-case: true` 开启自动驼峰映射，依赖 mybatis-spring-boot-starter 自动装配。切勿再自定义 `SqlSessionFactoryBean`，否则该配置不生效。少数查询另用 `@Results` 显式映射，二者等效。
+- **接口传入时间报 `Cannot deserialize value of type java.util.Date`**：已通过 `spring.jackson.date-format: yyyy-MM-dd HH:mm:ss` + `time-zone` 统一时间格式，接口可直接传该格式字符串。
 
 ## 许可证
 

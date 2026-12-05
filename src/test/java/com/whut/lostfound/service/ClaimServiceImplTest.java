@@ -151,6 +151,32 @@ class ClaimServiceImplTest {
     }
 
     @Test
+    void confirmReturn_marksBothLostAndFoundReturned() {
+        Claim claim = pendingClaim();
+        claim.setStatus(1);
+        claim.setLostItemId(20L);
+        claim.setFoundItemId(30L);
+        when(claimMapper.findById(1L)).thenReturn(claim);
+
+        LostItem lost = new LostItem();
+        lost.setId(20L);
+        when(lostItemMapper.findById(20L)).thenReturn(lost);
+        FoundItem found = new FoundItem();
+        found.setId(30L);
+        when(foundItemMapper.findById(30L)).thenReturn(found);
+
+        claimService.confirmReturn(2L, 1L);
+
+        verify(claimMapper).updateStatus(1L, 3);
+        ArgumentCaptor<LostItem> lostCap = ArgumentCaptor.forClass(LostItem.class);
+        verify(lostItemMapper).update(lostCap.capture());
+        assertEquals(1, lostCap.getValue().getStatus());
+        ArgumentCaptor<FoundItem> foundCap = ArgumentCaptor.forClass(FoundItem.class);
+        verify(foundItemMapper).update(foundCap.capture());
+        assertEquals(1, foundCap.getValue().getStatus());
+    }
+
+    @Test
     void listByApplicant_nullUser_throws401() {
         BusinessException ex = assertThrows(BusinessException.class,
                 () -> claimService.listByApplicant(null));

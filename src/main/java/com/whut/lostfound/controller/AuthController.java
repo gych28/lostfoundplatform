@@ -31,6 +31,10 @@ public class AuthController {
     public Result<Map<String, Object>> login(@RequestBody LoginRequest request) {
         String token = userService.login(request);
         User user = userService.findByUsername(request.getUsername());
+        // 返回前清除密码哈希，避免敏感信息泄露
+        if (user != null) {
+            user.setPassword(null);
+        }
         
         Map<String, Object> data = new HashMap<>();
         data.put("token", token);

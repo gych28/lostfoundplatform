@@ -10,6 +10,10 @@ spring:
     url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:lost_found_db}?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai
     username: ${DB_USERNAME:root}
     password: ${DB_PASSWORD:}
+  # 统一 JSON 时间格式，兼容前端/接口传入的 "yyyy-MM-dd HH:mm:ss"
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Shanghai
 server:
   port: ${SERVER_PORT:8080}
 
