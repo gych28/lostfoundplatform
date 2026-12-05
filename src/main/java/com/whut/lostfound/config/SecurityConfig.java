@@ -11,6 +11,11 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
+/**
+ * 安全配置：无状态 JWT 鉴权。
+ * 排除默认 UserDetailsService 见 application.yml 中 spring.autoconfigure.exclude，
+ * 避免启动时生成无用的默认密码；同时关闭表单登录 / HTTP Basic，仅保留 JWT 过滤器。
+ */
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {

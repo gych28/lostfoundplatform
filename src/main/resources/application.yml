@@ -1,6 +1,10 @@
 spring:
   profiles:
     active: dev
+  autoconfigure:
+    # 本项目使用自定义 JWT 鉴权，无需 Spring Security 默认的内存用户与随机密码
+    exclude:
+      - org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
     url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:lost_found_db}?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai
