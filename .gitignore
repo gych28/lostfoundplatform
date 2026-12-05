@@ -26,6 +26,9 @@ uploads/
 !uploads/.gitkeep
 logs/
 *.log
+*.err
+app.out
+app.err
 
 # ---- 本地依赖 jar ----
 lib/*.jar
