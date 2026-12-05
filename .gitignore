@@ -1,0 +1,41 @@
+# ---- Maven / build ----
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# ---- IDE ----
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+.classpath
+.project
+.settings/
+.apt_generated
+.factorypath
+.springBeans
+.sts4-cache
+
+# ---- OS ----
+.DS_Store
+Thumbs.db
+
+# ---- Runtime ----
+# 上传的用户文件不入库
+uploads/
+!uploads/.gitkeep
+logs/
+*.log
+
+# ---- 本地依赖 jar ----
+lib/*.jar
+
+# ---- 本地配置 / 密钥（敏感信息）----
+application-local.yml
+application-local.properties
+.env
+*.pem
+*.key
+
+# 本地临时文件
+query

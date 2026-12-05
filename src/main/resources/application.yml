@@ -1,0 +1,21 @@
+spring:
+  profiles:
+    active: dev
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:lost_found_db}?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:}
+server:
+  port: ${SERVER_PORT:8080}
+
+mybatis:
+  mapper-locations: classpath:mapper/**/*.xml
+  type-aliases-package: com.whut.lostfound.entity
+  configuration:
+    map-underscore-to-camel-case: true
+
+jwt:
+  # 请通过环境变量 JWT_SECRET 注入一个不少于 64 位的随机密钥，切勿提交真实密钥到仓库
+  secret: ${JWT_SECRET:please-change-this-to-a-random-secret-at-least-64-characters-long-demo-only}
+  expiration: ${JWT_EXPIRATION:86400000}

@@ -1,0 +1,1494 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>失物招领平台 - 首页</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .header h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+        
+        .header .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .notification {
+            position: relative;
+            cursor: pointer;
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #f44336;
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .notification-dropdown {
+            position: absolute;
+            right: 0;
+            top: 100%;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            width: 300px;
+            max-height: 400px;
+            overflow-y: auto;
+            z-index: 1000;
+            display: none;
+        }
+        
+        .notification-item {
+            padding: 15px;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+        }
+        
+        .notification-item.unread {
+            background: #f8f9fa;
+        }
+        
+        .notification-item:hover {
+            background: #f0f0f0;
+        }
+        
+        .notification-item .notification-content {
+            font-size: 14px;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .notification-item .notification-time {
+            font-size: 12px;
+            color: #999;
+        }
+        
+        .notification-header {
+            padding: 15px;
+            border-bottom: 1px solid #f0f0f0;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .notification-header .mark-all-read {
+            font-size: 12px;
+            color: #667eea;
+            cursor: pointer;
+        }
+        
+        .notification-footer {
+            padding: 10px;
+            text-align: center;
+            font-size: 12px;
+            color: #999;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 20px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .card h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+        
+        .card .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-size: 14px;
+            cursor: pointer;
+            margin-right: 10px;
+            transition: transform 0.2s;
+        }
+        
+        .card .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        
+        .card .btn:active {
+            transform: translateY(0);
+        }
+        
+        .card .btn-danger {
+            background: linear-gradient(135deg, #f44336 0%, #dc3545 100%);
+        }
+        
+        .card .btn-secondary {
+            background: linear-gradient(135deg, #6c757d 0%, #5a6268 100%);
+        }
+        
+        .logout-btn {
+            background: linear-gradient(135deg, #f44336 0%, #dc3545 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .logout-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        
+        .logout-btn:active {
+            transform: translateY(0);
+        }
+        
+        .welcome-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .welcome-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .welcome-card h3 {
+            margin: 0 0 15px 0;
+            font-size: 24px;
+        }
+        
+        .welcome-card p {
+            margin: 0;
+            opacity: 0.9;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .stat-item {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .stat-item h4 {
+            color: #667eea;
+            margin: 0 0 10px 0;
+            font-size: 32px;
+        }
+        
+        .stat-item p {
+            color: #666;
+            margin: 0;
+            font-size: 14px;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.4);
+        }
+        
+        .modal-content {
+            background-color: #fefefe;
+            margin: 15% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 80%;
+            max-width: 600px;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+        
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .close:hover,
+        .close:focus {
+            color: black;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: bold;
+        }
+        
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        .form-actions {
+            margin-top: 20px;
+            text-align: right;
+        }
+        
+        .item-list {
+            margin-top: 20px;
+        }
+        
+        .item-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .item-card h3 {
+            margin: 0 0 10px 0;
+            color: #333;
+            font-size: 16px;
+        }
+        
+        .item-card p {
+            margin: 5px 0;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .item-card .item-actions {
+            margin-top: 10px;
+        }
+        
+        .search-bar {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .search-bar input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        
+        .search-bar select {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        
+        .image-preview {
+            max-width: 200px;
+            max-height: 200px;
+            margin-top: 10px;
+            border-radius: 5px;
+        }
+        
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>失物招领平台</h1>
+        <div class="user-info">
+            <div class="notification" onclick="toggleNotifications()">
+                <span>🔔</span>
+                <span id="notificationBadge" class="notification-badge" style="display: none;">0</span>
+                <div id="notificationDropdown" class="notification-dropdown">
+                    <div class="notification-header">
+                        <span>消息通知</span>
+                        <span class="mark-all-read" onclick="markAllAsRead()">全部已读</span>
+                    </div>
+                    <div id="notificationList"></div>
+                    <div class="notification-footer">
+                        暂无更多消息
+                    </div>
+                </div>
+            </div>
+            <span id="username"></span>
+            <button class="logout-btn" onclick="logout()">退出登录</button>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="card">
+            <h2>欢迎使用</h2>
+            <div class="welcome-section">
+                <div class="welcome-card">
+                    <h3>🎉 欢迎回来！</h3>
+                    <p>您已成功登录到失物招领平台</p>
+                </div>
+            </div>
+            
+            <div class="stats">
+                <div class="stat-item">
+                    <h4>📦</h4>
+                    <p>发布失物</p>
+                    <button class="btn" onclick="showPublishLost()">发布</button>
+                </div>
+                <div class="stat-item">
+                    <h4>🔍</h4>
+                    <p>查找失物</p>
+                    <button class="btn" onclick="showFindLost()">查找</button>
+                </div>
+                <div class="stat-item">
+                    <h4>📢</h4>
+                    <p>发布招领</p>
+                    <button class="btn" onclick="showPublishFound()">发布</button>
+                </div>
+                <div class="stat-item">
+                    <h4>🔎</h4>
+                    <p>查找招领</p>
+                    <button class="btn" onclick="showFindFound()">查找</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 失物列表 -->
+        <div id="lostList" class="card hidden">
+            <h2>失物列表</h2>
+            <div class="search-bar">
+                <input type="text" id="lostSearch" placeholder="搜索失物...">
+                <select id="lostStatus">
+                    <option value="-1">全部状态</option>
+                    <option value="1">未找到</option>
+                    <option value="2">已找到</option>
+                </select>
+                <button class="btn" onclick="searchLostItems()">搜索</button>
+                <button class="btn btn-secondary" onclick="backToHome()">返回</button>
+            </div>
+            <div id="lostItemsList" class="item-list"></div>
+        </div>
+        
+        <!-- 招领列表 -->
+        <div id="foundList" class="card hidden">
+            <h2>招领列表</h2>
+            <div class="search-bar">
+                <input type="text" id="foundSearch" placeholder="搜索招领...">
+                <select id="foundStatus">
+                    <option value="-1">全部状态</option>
+                    <option value="1">未认领</option>
+                    <option value="2">已认领</option>
+                </select>
+                <button class="btn" onclick="searchFoundItems()">搜索</button>
+                <button class="btn btn-secondary" onclick="backToHome()">返回</button>
+            </div>
+            <div id="foundItemsList" class="item-list"></div>
+        </div>
+    </div>
+    
+    <!-- 图片预览模态框 -->
+    <div id="imagePreviewModal" class="modal">
+        <div class="modal-content" style="max-width: 80%; max-height: 80%;">
+            <span class="close" onclick="closeModal('imagePreviewModal')">&times;</span>
+            <div style="text-align: center;">
+                <img id="previewImage" style="max-width: 100%; max-height: 70vh; object-fit: contain;">
+            </div>
+        </div>
+    </div>
+    
+    <!-- 发布失物模态框 -->
+    <div id="publishLostModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('publishLostModal')">&times;</span>
+            <h2>发布失物</h2>
+            <form id="publishLostForm">
+                <div class="form-group">
+                    <label for="lostTitle">标题</label>
+                    <input type="text" id="lostTitle" required>
+                </div>
+                <div class="form-group">
+                    <label for="lostContent">描述</label>
+                    <textarea id="lostContent" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="lostTime">丢失时间</label>
+                    <input type="datetime-local" id="lostTime" required>
+                </div>
+                <div class="form-group">
+                    <label for="lostPlace">丢失地点</label>
+                    <input type="text" id="lostPlace" required>
+                </div>
+                <div class="form-group">
+                    <label for="lostImage">图片</label>
+                    <input type="file" id="lostImage" accept="image/*">
+                    <img id="lostImagePreview" class="image-preview" src="" alt="预览" style="display: none;">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('publishLostModal')">取消</button>
+                    <button type="submit" class="btn">发布</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- 发布招领模态框 -->
+    <div id="publishFoundModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('publishFoundModal')">&times;</span>
+            <h2>发布招领</h2>
+            <form id="publishFoundForm">
+                <div class="form-group">
+                    <label for="foundTitle">标题</label>
+                    <input type="text" id="foundTitle" required>
+                </div>
+                <div class="form-group">
+                    <label for="foundContent">描述</label>
+                    <textarea id="foundContent" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="foundTime">捡到时间</label>
+                    <input type="datetime-local" id="foundTime" required>
+                </div>
+                <div class="form-group">
+                    <label for="foundPlace">捡到地点</label>
+                    <input type="text" id="foundPlace" required>
+                </div>
+                <div class="form-group">
+                    <label for="foundImage">图片</label>
+                    <input type="file" id="foundImage" accept="image/*">
+                    <img id="foundImagePreview" class="image-preview" src="" alt="预览" style="display: none;">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('publishFoundModal')">取消</button>
+                    <button type="submit" class="btn">发布</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- 编辑失物模态框 -->
+    <div id="editLostModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('editLostModal')">&times;</span>
+            <h2>编辑失物</h2>
+            <form id="editLostForm">
+                <input type="hidden" id="editLostId">
+                <div class="form-group">
+                    <label for="editLostTitle">标题</label>
+                    <input type="text" id="editLostTitle" required>
+                </div>
+                <div class="form-group">
+                    <label for="editLostContent">描述</label>
+                    <textarea id="editLostContent" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="editLostTime">丢失时间</label>
+                    <input type="datetime-local" id="editLostTime" required>
+                </div>
+                <div class="form-group">
+                    <label for="editLostPlace">丢失地点</label>
+                    <input type="text" id="editLostPlace" required>
+                </div>
+                <div class="form-group">
+                    <label for="editLostStatus">状态</label>
+                    <select id="editLostStatus" required>
+                        <option value="1">未找到</option>
+                        <option value="2">已找到</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="editLostImage">图片</label>
+                    <input type="file" id="editLostImage" accept="image/*">
+                    <img id="editLostImagePreview" class="image-preview" src="" alt="预览">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('editLostModal')">取消</button>
+                    <button type="submit" class="btn">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- 编辑招领模态框 -->
+    <div id="editFoundModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('editFoundModal')">&times;</span>
+            <h2>编辑招领</h2>
+            <form id="editFoundForm">
+                <input type="hidden" id="editFoundId">
+                <div class="form-group">
+                    <label for="editFoundTitle">标题</label>
+                    <input type="text" id="editFoundTitle" required>
+                </div>
+                <div class="form-group">
+                    <label for="editFoundContent">描述</label>
+                    <textarea id="editFoundContent" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="editFoundTime">捡到时间</label>
+                    <input type="datetime-local" id="editFoundTime" required>
+                </div>
+                <div class="form-group">
+                    <label for="editFoundPlace">捡到地点</label>
+                    <input type="text" id="editFoundPlace" required>
+                </div>
+                <div class="form-group">
+                    <label for="editFoundStatus">状态</label>
+                    <select id="editFoundStatus" required>
+                        <option value="1">未认领</option>
+                        <option value="2">已认领</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="editFoundImage">图片</label>
+                    <input type="file" id="editFoundImage" accept="image/*">
+                    <img id="editFoundImagePreview" class="image-preview" src="" alt="预览">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('editFoundModal')">取消</button>
+                    <button type="submit" class="btn">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        function checkLogin() {
+            const token = localStorage.getItem('token');
+            const user = localStorage.getItem('user');
+            
+            if (!token || !user) {
+                window.location.href = 'index.html';
+                return;
+            }
+            
+            const userData = JSON.parse(user);
+            document.getElementById('username').textContent = '欢迎，' + (userData.nickname || userData.username);
+            
+            // 加载未读消息数量
+            loadUnreadCount();
+            
+            // 页面加载时自动加载失物列表
+            loadLostItems();
+        }
+        
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = 'index.html';
+        }
+        
+        function showModal(modalId) {
+            document.getElementById(modalId).style.display = 'block';
+        }
+        
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+        
+        // 图片预览
+        function previewImage(imageUrl) {
+            const modal = document.getElementById('imagePreviewModal');
+            const previewImg = document.getElementById('previewImage');
+            previewImg.src = imageUrl;
+            modal.style.display = 'block';
+        }
+        
+        // 消息通知相关功能
+        function toggleNotifications() {
+            const dropdown = document.getElementById('notificationDropdown');
+            if (dropdown.style.display === 'block') {
+                dropdown.style.display = 'none';
+            } else {
+                dropdown.style.display = 'block';
+                loadNotifications();
+            }
+        }
+        
+        // 加载未读消息数量
+        async function loadUnreadCount() {
+            const token = localStorage.getItem('token');
+            const response = await fetch('/api/messages/unread-count', {
+                headers: {
+                    'Authorization': 'Bearer ' + token
+                }
+            });
+            
+            const result = await response.json();
+            if (result.code === 200) {
+                const badge = document.getElementById('notificationBadge');
+                if (result.data > 0) {
+                    badge.textContent = result.data;
+                    badge.style.display = 'flex';
+                } else {
+                    badge.style.display = 'none';
+                }
+            }
+        }
+        
+        // 加载消息列表
+        async function loadNotifications() {
+            const token = localStorage.getItem('token');
+            const response = await fetch('/api/messages', {
+                headers: {
+                    'Authorization': 'Bearer ' + token
+                }
+            });
+            
+            const result = await response.json();
+            if (result.code === 200) {
+                renderNotifications(result.data);
+            }
+        }
+        
+        // 渲染消息列表
+        function renderNotifications(messages) {
+            const list = document.getElementById('notificationList');
+            list.innerHTML = '';
+            
+            if (messages.length === 0) {
+                list.innerHTML = '<div style="padding: 20px; text-align: center; color: #999;">暂无消息</div>';
+                return;
+            }
+            
+            messages.forEach(message => {
+                const item = document.createElement('div');
+                item.className = `notification-item ${message.status === 0 ? 'unread' : ''}`;
+                item.onclick = () => markAsRead(message.id);
+                item.innerHTML = `
+                    <div class="notification-content">${message.content}</div>
+                    <div class="notification-time">${message.createTime}</div>
+                `;
+                list.appendChild(item);
+            });
+        }
+        
+        // 标记为已读
+        async function markAsRead(id) {
+            const token = localStorage.getItem('token');
+            const response = await fetch(`/api/messages/${id}/read`, {
+                method: 'PUT',
+                headers: {
+                    'Authorization': 'Bearer ' + token
+                }
+            });
+            
+            const result = await response.json();
+            if (result.code === 200) {
+                loadNotifications();
+                loadUnreadCount();
+            }
+        }
+        
+        // 全部标记为已读
+        async function markAllAsRead() {
+            const token = localStorage.getItem('token');
+            const response = await fetch('/api/messages/read-all', {
+                method: 'PUT',
+                headers: {
+                    'Authorization': 'Bearer ' + token
+                }
+            });
+            
+            const result = await response.json();
+            if (result.code === 200) {
+                loadNotifications();
+                loadUnreadCount();
+            }
+        }
+        
+        // 点击页面其他地方关闭通知下拉框
+        document.addEventListener('click', function(event) {
+            const notification = document.querySelector('.notification');
+            const dropdown = document.getElementById('notificationDropdown');
+            if (!notification.contains(event.target)) {
+                dropdown.style.display = 'none';
+            }
+        });
+        
+        function showPublishLost() {
+            showModal('publishLostModal');
+        }
+        
+        function showFindLost() {
+            document.querySelector('.container > .card:first-child').classList.add('hidden');
+            document.getElementById('lostList').classList.remove('hidden');
+            loadLostItems();
+        }
+        
+        function showPublishFound() {
+            showModal('publishFoundModal');
+        }
+        
+        function showFindFound() {
+            document.querySelector('.container > .card:first-child').classList.add('hidden');
+            document.getElementById('foundList').classList.remove('hidden');
+            loadFoundItems();
+        }
+        
+        function backToHome() {
+            document.querySelector('.container > .card:first-child').classList.remove('hidden');
+            document.getElementById('lostList').classList.add('hidden');
+            document.getElementById('foundList').classList.add('hidden');
+        }
+        
+        // 上传图片预览
+        document.getElementById('lostImage').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const preview = document.getElementById('lostImagePreview');
+                    preview.src = e.target.result;
+                    preview.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+        
+        document.getElementById('foundImage').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const preview = document.getElementById('foundImagePreview');
+                    preview.src = e.target.result;
+                    preview.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+        
+        // 编辑失物图片预览
+        document.getElementById('editLostImage').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const preview = document.getElementById('editLostImagePreview');
+                    preview.src = e.target.result;
+                    preview.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+        
+        // 编辑招领图片预览
+        document.getElementById('editFoundImage').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const preview = document.getElementById('editFoundImagePreview');
+                    preview.src = e.target.result;
+                    preview.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+        
+        // 发布失物
+        document.getElementById('publishLostForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            try {
+                const token = localStorage.getItem('token');
+                const user = JSON.parse(localStorage.getItem('user'));
+                
+                // 收集表单数据
+                const formData = {
+                    title: document.getElementById('lostTitle').value.trim(),
+                    content: document.getElementById('lostContent').value.trim(),
+                    lostTime: document.getElementById('lostTime').value.trim(),
+                    lostPlace: document.getElementById('lostPlace').value.trim(),
+                    userId: user.id,
+                    status: 1
+                };
+                
+                // 验证必填字段
+                if (!formData.title) {
+                    alert('请输入标题');
+                    return;
+                }
+                
+                if (!formData.lostTime) {
+                    alert('请选择丢失时间');
+                    return;
+                }
+                
+                if (!formData.lostPlace) {
+                    alert('请输入丢失地点');
+                    return;
+                }
+                
+                console.log('发布失物表单数据:', formData);
+                
+                // 处理图片上传
+                let imageUrl = null;
+                const file = document.getElementById('lostImage').files[0];
+                if (file) {
+                    const imageFormData = new FormData();
+                    imageFormData.append('file', file);
+                    
+                    const imageResponse = await fetch('/api/upload/image', {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': 'Bearer ' + token
+                        },
+                        body: imageFormData
+                    });
+                    
+                    const imageResult = await imageResponse.json();
+                    console.log('图片上传结果:', imageResult);
+                    if (imageResult.code === 200) {
+                        imageUrl = imageResult.data;
+                        console.log('图片URL:', imageUrl);
+                    } else {
+                        console.error('图片上传失败:', imageResult.message);
+                        alert('图片上传失败：' + imageResult.message);
+                    }
+                }
+                
+                // 构建请求数据
+                const lostItemData = {
+                    ...formData,
+                    imageUrl
+                };
+                
+                // 发送请求
+                const response = await fetch('/api/lost-items', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + token
+                    },
+                    body: JSON.stringify(lostItemData)
+                });
+                
+                console.log('发布失物响应状态:', response.status);
+                const result = await response.json();
+                console.log('发布失物响应结果:', result);
+                
+                if (result.code === 200) {
+                    alert('发布成功！');
+                    closeModal('publishLostModal');
+                    document.getElementById('publishLostForm').reset();
+                    document.getElementById('lostImagePreview').style.display = 'none';
+                    loadLostItems(); // 重新加载失物列表
+                } else {
+                    alert('发布失败：' + result.message);
+                }
+            } catch (error) {
+                console.error('发布失物错误:', error);
+                alert('发布失败：' + error.message);
+            }
+        });
+        
+        // 发布招领
+        document.getElementById('publishFoundForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const token = localStorage.getItem('token');
+            const user = JSON.parse(localStorage.getItem('user'));
+            
+            // 手动构建JSON对象，确保所有字段正确处理
+            const foundItemData = {
+                title: document.getElementById('foundTitle').value,
+                content: document.getElementById('foundContent').value,
+                foundTime: new Date(document.getElementById('foundTime').value).toISOString(),
+                foundPlace: document.getElementById('foundPlace').value,
+                userId: user.id,
+                status: 1
+            };
+            
+            const file = document.getElementById('foundImage').files[0];
+            if (file) {
+                const imageFormData = new FormData();
+                imageFormData.append('file', file);
+                
+                const imageResponse = await fetch('/api/upload/image', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': 'Bearer ' + token
+                    },
+                    body: imageFormData
+                });
+                
+                const imageResult = await imageResponse.json();
+                console.log('Image upload result:', imageResult);
+                if (imageResult.code === 200) {
+                    foundItemData.imageUrl = imageResult.data;
+                    console.log('Image URL added to data:', imageResult.data);
+                } else {
+                    console.error('Image upload failed:', imageResult.message);
+                    alert('图片上传失败：' + imageResult.message);
+                }
+            }
+            
+            const response = await fetch('/api/found-items', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + token
+                },
+                body: JSON.stringify(foundItemData)
+            });
+            
+            const result = await response.json();
+            if (result.code === 200) {
+                alert('发布成功！');
+                closeModal('publishFoundModal');
+                document.getElementById('publishFoundForm').reset();
+                document.getElementById('foundImagePreview').style.display = 'none';
+                loadFoundItems(); // 重新加载招领列表
+            } else {
+                alert('发布失败：' + result.message);
+            }
+        });
+        
+        // 加载失物列表
+        async function loadLostItems() {
+            try {
+                const token = localStorage.getItem('token');
+                console.log('Loading lost items...');
+                
+                const response = await fetch('/api/lost-items', {
+                    headers: {
+                        'Authorization': 'Bearer ' + token
+                    }
+                });
+                
+                console.log('Response status:', response.status);
+                const result = await response.json();
+                console.log('Lost items result:', result);
+                
+                if (result.code === 200) {
+                    renderLostItems(result.data);
+                } else {
+                    console.error('Failed to load lost items:', result.message);
+                    alert('加载失败：' + result.message);
+                }
+            } catch (error) {
+                console.error('Error loading lost items:', error);
+                alert('加载失败：' + error.message);
+            }
+        }
+        
+        // 加载招领列表
+        async function loadFoundItems() {
+            const token = localStorage.getItem('token');
+            const response = await fetch('/api/found-items', {
+                headers: {
+                    'Authorization': 'Bearer ' + token
+                }
+            });
+            
+            const result = await response.json();
+            if (result.code === 200) {
+                renderFoundItems(result.data);
+            } else {
+                alert('加载失败：' + result.message);
+            }
+        }
+        
+        // 搜索失物
+        async function searchLostItems() {
+            const token = localStorage.getItem('token');
+            const keyword = document.getElementById('lostSearch').value;
+            const status = document.getElementById('lostStatus').value;
+            
+            let url = '/api/lost-items';
+            if (keyword) {
+                url = `/api/lost-items/search?keyword=${encodeURIComponent(keyword)}`;
+            } else if (status !== '-1') {
+                url = `/api/lost-items/status/${status}`;
+            }
+            
+            const response = await fetch(url, {
+                headers: {
+                    'Authorization': 'Bearer ' + token
+                }
+            });
+            
+            const result = await response.json();
+            if (result.code === 200) {
+                renderLostItems(result.data);
+            } else {
+                alert('搜索失败：' + result.message);
+            }
+        }
+        
+        // 搜索招领
+        async function searchFoundItems() {
+            const token = localStorage.getItem('token');
+            const keyword = document.getElementById('foundSearch').value;
+            const status = document.getElementById('foundStatus').value;
+            
+            let url = '/api/found-items';
+            if (keyword) {
+                url = `/api/found-items/search?keyword=${encodeURIComponent(keyword)}`;
+            } else if (status !== '-1') {
+                url = `/api/found-items/status/${status}`;
+            }
+            
+            const response = await fetch(url, {
+                headers: {
+                    'Authorization': 'Bearer ' + token
+                }
+            });
+            
+            const result = await response.json();
+            if (result.code === 200) {
+                renderFoundItems(result.data);
+            } else {
+                alert('搜索失败：' + result.message);
+            }
+        }
+        
+        // 渲染失物列表
+        function renderLostItems(items) {
+            console.log('Rendering lost items:', items);
+            const list = document.getElementById('lostItemsList');
+            
+            if (!list) {
+                console.error('lostItemsList element not found!');
+                return;
+            }
+            
+            list.innerHTML = '';
+            
+            if (!items || items.length === 0) {
+                list.innerHTML = '<p style="text-align: center; color: #999;">暂无失物信息</p>';
+                return;
+            }
+            
+            items.forEach((item, index) => {
+                console.log(`Rendering item ${index}:`, item);
+                const card = document.createElement('div');
+                card.className = 'item-card';
+                
+                // 处理时间和地点显示
+                const lostTime = item.lostTime || '未知';
+                const lostPlace = item.lostPlace || '未知';
+                const statusText = item.status === 1 ? '未找到' : '已找到';
+                const statusClass = item.status === 1 ? 'status-pending' : 'status-found';
+                
+                card.innerHTML = `
+                    <h3>${item.title || '无标题'}</h3>
+                    <p><strong>描述：</strong>${item.content || '无描述'}</p>
+                    <p><strong>丢失时间：</strong>${lostTime}</p>
+                    <p><strong>丢失地点：</strong>${lostPlace}</p>
+                    <p><strong>状态：</strong><span class="${statusClass}">${statusText}</span></p>
+                    ${item.imageUrl ? `
+                        <div class="image-container">
+                            <img src="${item.imageUrl}" alt="失物图片" class="item-image" onclick="previewImage('${item.imageUrl}')">
+                        </div>
+                    ` : ''}
+                    <div class="card-actions">
+                        <button class="btn btn-primary" onclick="editLostItem(${item.id})">编辑</button>
+                        <button class="btn btn-danger" onclick="deleteLostItem(${item.id})">删除</button>
+                    </div>
+                `;
+                list.appendChild(card);
+            });
+            
+            console.log('Finished rendering lost items');
+        }
+        
+        // 渲染招领列表
+        function renderFoundItems(items) {
+            const list = document.getElementById('foundItemsList');
+            list.innerHTML = '';
+            
+            if (items.length === 0) {
+                list.innerHTML = '<p style="text-align: center; color: #999;">暂无招领信息</p>';
+                return;
+            }
+            
+            items.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'item-card';
+                // 处理时间格式
+                const foundTime = item.foundTime ? new Date(item.foundTime).toLocaleString() : '未知';
+                const foundPlace = item.foundPlace || '未知';
+                card.innerHTML = `
+                    <h3>${item.title}</h3>
+                    <p><strong>描述：</strong>${item.content}</p>
+                    <p><strong>捡到时间：</strong>${foundTime}</p>
+                    <p><strong>捡到地点：</strong>${foundPlace}</p>
+                    <p><strong>状态：</strong>${item.status === 1 ? '未认领' : '已认领'}</p>
+                    ${item.imageUrl ? `<p><strong>图片：</strong><img src="${item.imageUrl}" class="image-preview" onclick="previewImage('${item.imageUrl}')" style="cursor: pointer;"></p>` : ''}
+                    <div class="item-actions">
+                        <button class="btn" onclick="editFoundItem(${item.id})">编辑</button>
+                        <button class="btn btn-danger" onclick="deleteFoundItem(${item.id})">删除</button>
+                    </div>
+                `;
+                list.appendChild(card);
+            });
+        }
+        
+        // 删除失物
+        async function deleteLostItem(id) {
+            if (!confirm('确定要删除吗？')) return;
+            
+            const token = localStorage.getItem('token');
+            const response = await fetch(`/api/lost-items/${id}`, {
+                method: 'DELETE',
+                headers: {
+                    'Authorization': 'Bearer ' + token
+                }
+            });
+            
+            const result = await response.json();
+            if (result.code === 200) {
+                alert('删除成功！');
+                loadLostItems();
+            } else {
+                alert('删除失败：' + result.message);
+            }
+        }
+        
+        // 删除招领
+        async function deleteFoundItem(id) {
+            if (!confirm('确定要删除吗？')) return;
+            
+            const token = localStorage.getItem('token');
+            const response = await fetch(`/api/found-items/${id}`, {
+                method: 'DELETE',
+                headers: {
+                    'Authorization': 'Bearer ' + token
+                }
+            });
+            
+            const result = await response.json();
+            if (result.code === 200) {
+                alert('删除成功！');
+                loadFoundItems();
+            } else {
+                alert('删除失败：' + result.message);
+            }
+        }
+        
+        // 编辑失物
+        async function editLostItem(id) {
+            try {
+                const token = localStorage.getItem('token');
+                const response = await fetch(`/api/lost-items/${id}`, {
+                    headers: {
+                        'Authorization': 'Bearer ' + token
+                    }
+                });
+                
+                const result = await response.json();
+                console.log('编辑失物详情:', result);
+                
+                if (result.code === 200) {
+                    const item = result.data;
+                    
+                    // 填充表单数据
+                    document.getElementById('editLostId').value = item.id || '';
+                    document.getElementById('editLostTitle').value = item.title || '';
+                    document.getElementById('editLostContent').value = item.content || '';
+                    document.getElementById('editLostTime').value = item.lostTime || '';
+                    document.getElementById('editLostPlace').value = item.lostPlace || '';
+                    document.getElementById('editLostStatus').value = item.status || 1;
+                    
+                    // 处理图片
+                    const preview = document.getElementById('editLostImagePreview');
+                    if (item.imageUrl) {
+                        preview.src = item.imageUrl;
+                        preview.style.display = 'block';
+                    } else {
+                        preview.src = '';
+                        preview.style.display = 'none';
+                    }
+                    
+                    showModal('editLostModal');
+                } else {
+                    alert('加载失败：' + result.message);
+                }
+            } catch (error) {
+                console.error('编辑失物错误:', error);
+                alert('加载失败：' + error.message);
+            }
+        }
+        
+        // 编辑招领
+        async function editFoundItem(id) {
+            const token = localStorage.getItem('token');
+            const response = await fetch(`/api/found-items/${id}`, {
+                headers: {
+                    'Authorization': 'Bearer ' + token
+                }
+            });
+            
+            const result = await response.json();
+            if (result.code === 200) {
+                const item = result.data;
+                document.getElementById('editFoundId').value = item.id;
+                document.getElementById('editFoundTitle').value = item.title;
+                document.getElementById('editFoundContent').value = item.content;
+                
+                // 处理时间格式
+                const foundTime = new Date(item.foundTime);
+                const formattedFoundTime = foundTime.toISOString().slice(0, 16);
+                document.getElementById('editFoundTime').value = formattedFoundTime;
+                
+                document.getElementById('editFoundPlace').value = item.foundPlace;
+                document.getElementById('editFoundStatus').value = item.status;
+                
+                // 处理图片
+                const preview = document.getElementById('editFoundImagePreview');
+                if (item.imageUrl) {
+                    preview.src = item.imageUrl;
+                    preview.style.display = 'block';
+                } else {
+                    preview.src = '';
+                    preview.style.display = 'none';
+                }
+                
+                showModal('editFoundModal');
+            } else {
+                alert('加载失败：' + result.message);
+            }
+        }
+        
+        // 编辑失物表单提交
+        document.getElementById('editLostForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            try {
+                const token = localStorage.getItem('token');
+                const id = document.getElementById('editLostId').value;
+                
+                // 收集表单数据
+                const formData = {
+                    title: document.getElementById('editLostTitle').value.trim(),
+                    content: document.getElementById('editLostContent').value.trim(),
+                    lostTime: document.getElementById('editLostTime').value.trim(),
+                    lostPlace: document.getElementById('editLostPlace').value.trim(),
+                    status: parseInt(document.getElementById('editLostStatus').value)
+                };
+                
+                // 验证必填字段
+                if (!formData.title) {
+                    alert('请输入标题');
+                    return;
+                }
+                
+                if (!formData.lostTime) {
+                    alert('请选择丢失时间');
+                    return;
+                }
+                
+                if (!formData.lostPlace) {
+                    alert('请输入丢失地点');
+                    return;
+                }
+                
+                console.log('编辑失物表单数据:', formData);
+                
+                // 处理图片上传
+                let imageUrl = null;
+                const file = document.getElementById('editLostImage').files[0];
+                if (file) {
+                    const imageFormData = new FormData();
+                    imageFormData.append('file', file);
+                    
+                    const imageResponse = await fetch('/api/upload/image', {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': 'Bearer ' + token
+                        },
+                        body: imageFormData
+                    });
+                    
+                    const imageResult = await imageResponse.json();
+                    console.log('图片上传结果:', imageResult);
+                    if (imageResult.code === 200) {
+                        imageUrl = imageResult.data;
+                        console.log('图片URL:', imageUrl);
+                    } else {
+                        console.error('图片上传失败:', imageResult.message);
+                        alert('图片上传失败：' + imageResult.message);
+                    }
+                }
+                
+                // 构建请求数据
+                const lostItemData = {
+                    ...formData
+                };
+                
+                // 只有在上传了新图片时才更新imageUrl
+                if (imageUrl) {
+                    lostItemData.imageUrl = imageUrl;
+                }
+                
+                // 发送请求
+                const response = await fetch(`/api/lost-items/${id}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + token
+                    },
+                    body: JSON.stringify(lostItemData)
+                });
+                
+                console.log('编辑失物响应状态:', response.status);
+                const result = await response.json();
+                console.log('编辑失物响应结果:', result);
+                
+                if (result.code === 200) {
+                    alert('编辑成功！');
+                    closeModal('editLostModal');
+                    loadLostItems(); // 重新加载失物列表
+                } else {
+                    alert('编辑失败：' + result.message);
+                }
+            } catch (error) {
+                console.error('编辑失物错误:', error);
+                alert('编辑失败：' + error.message);
+            }
+        });
+        
+        // 编辑招领表单提交
+        document.getElementById('editFoundForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const token = localStorage.getItem('token');
+            const id = document.getElementById('editFoundId').value;
+            
+            // 手动构建JSON对象，确保所有字段正确处理
+            const foundItemData = {
+                title: document.getElementById('editFoundTitle').value,
+                content: document.getElementById('editFoundContent').value,
+                foundTime: new Date(document.getElementById('editFoundTime').value).toISOString(),
+                foundPlace: document.getElementById('editFoundPlace').value,
+                status: parseInt(document.getElementById('editFoundStatus').value)
+            };
+            
+            const file = document.getElementById('editFoundImage').files[0];
+            if (file) {
+                const imageFormData = new FormData();
+                imageFormData.append('file', file);
+                
+                const imageResponse = await fetch('/api/upload/image', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': 'Bearer ' + token
+                    },
+                    body: imageFormData
+                });
+                
+                const imageResult = await imageResponse.json();
+                if (imageResult.code === 200) {
+                    foundItemData.imageUrl = imageResult.data;
+                }
+            }
+            
+            const response = await fetch(`/api/found-items/${id}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + token
+                },
+                body: JSON.stringify(foundItemData)
+            });
+            
+            const result = await response.json();
+            if (result.code === 200) {
+                alert('编辑成功！');
+                closeModal('editFoundModal');
+                loadFoundItems();
+            } else {
+                alert('编辑失败：' + result.message);
+            }
+        });
+        
+        // 点击模态框外部关闭
+        window.onclick = function(event) {
+            const modals = document.querySelectorAll('.modal');
+            modals.forEach(modal => {
+                if (event.target == modal) {
+                    modal.style.display = 'none';
+                }
+            });
+        }
+        
+        window.onload = function() {
+            checkLogin();
+        };
+    </script>
+</body>
+</html>
