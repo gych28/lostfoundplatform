@@ -116,9 +116,11 @@ java -jar target/lost-found-platform-0.0.1-SNAPSHOT.jar
 ## 安全说明
 
 - 密码使用 BCrypt 加密存储，接口返回用户信息时清除密码字段。
+- 登录签发 JWT（HS512），由 `JwtAuthFilter` 统一解析 `Authorization: Bearer <token>`，将身份注入请求属性，站内消息等接口据此识别用户。
 - JWT 密钥、数据库口令等敏感配置全部通过环境变量注入，不入库、不提交。
-- 图片上传校验扩展名与文件大小，上传文件不纳入版本控制。
+- 跨域策略按白名单配置（`cors.allowed-origins`），不使用通配符来源。
+- 图片上传校验扩展名与文件大小（≤5MB），上传文件不纳入版本控制。
 
 ## 许可证
 
-本项目仅用于学习与毕业设计演示用途。
+本项目基于 [MIT License](LICENSE) 发布，仅用于学习与毕业设计演示用途。
