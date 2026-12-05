@@ -1,5 +1,10 @@
 # 校园失物招领平台 (Lost & Found Platform)
 
+![CI](https://github.com/gych28/lostfoundplatform/actions/workflows/ci.yml/badge.svg)
+![Java](https://img.shields.io/badge/Java-8-blue)
+![SpringBoot](https://img.shields.io/badge/SpringBoot-2.7.18-brightgreen)
+![License](https://img.shields.io/badge/license-MIT-green)
+
 一个基于 **Spring Boot + MyBatis + MySQL** 的校园失物招领 Web 平台，提供失物发布、招领发布、搜索、站内消息与图片上传等功能。
 
 ## 功能特性
