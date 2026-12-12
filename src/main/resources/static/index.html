@@ -145,29 +145,65 @@
     </div>
     
     <script>
+        // 登录请求在途标记：防止快速连点并发发出多个登录请求
+        const LOGIN_TIMEOUT_MS = 10000;
+        let loginInFlight = false;
+        let loginSucceeded = false;
+        const loginBtn = document.querySelector('#loginForm button[type="submit"]');
+
+        function unlockLoginBtn() {
+            loginInFlight = false;
+            loginBtn.disabled = false;
+            loginBtn.textContent = '登录';
+        }
+
         document.getElementById('loginForm').addEventListener('submit', async function(e) {
             e.preventDefault();
-            
+
+            // 已有登录请求在途（或刚成功正在跳转），直接忽略本次提交
+            if (loginInFlight) {
+                return;
+            }
+            // 每次提交尝试都重置成功标记，避免上一次成功留下的状态让本次失败无法解锁
+            loginSucceeded = false;
+            loginInFlight = true;
+            loginBtn.disabled = true;
+            loginBtn.textContent = '登录中...';
+
             const username = document.getElementById('username').value;
             const password = document.getElementById('password').value;
-            
+
+            // 请求超时兜底：避免 fetch 悬挂导致按钮永久停在"登录中..."
+            const controller = new AbortController();
+            const timeoutTimer = setTimeout(() => controller.abort(), LOGIN_TIMEOUT_MS);
+
             try {
                 const response = await fetch('http://localhost:8080/api/auth/login', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json'
                     },
-                    body: JSON.stringify({ username, password })
+                    body: JSON.stringify({ username, password }),
+                    signal: controller.signal
                 });
-                
+
                 const data = await response.json();
-                
+
                 if (data.code === 200) {
                     localStorage.setItem('token', data.data.token);
                     localStorage.setItem('user', JSON.stringify(data.data.user));
-                    
+
                     showMessage('登录成功！正在跳转...', 'success');
-                    
+
+                    // 登录成功后保持锁定，避免跳转前再次提交覆盖 Token
+                    loginSucceeded = true;
+                    // 跳转兜底：若跳转被浏览器阻止而停留本页，10 秒后解锁，允许重新登录
+                    // 只在成功分支创建，避免早先失败尝试留下的定时器干扰本次 1.5 秒跳转窗口
+                    setTimeout(() => {
+                        if (loginSucceeded && window.location.pathname.indexOf('dashboard.html') === -1) {
+                            unlockLoginBtn();
+                        }
+                    }, LOGIN_TIMEOUT_MS);
                     setTimeout(() => {
                         window.location.href = 'dashboard.html';
                     }, 1500);
@@ -175,8 +211,18 @@
                     showMessage(data.message || '登录失败', 'error');
                 }
             } catch (error) {
-                showMessage('网络错误，请稍后重试', 'error');
+                if (error.name === 'AbortError') {
+                    showMessage('登录超时，请重试', 'error');
+                } else {
+                    showMessage('网络错误，请稍后重试', 'error');
+                }
                 console.error('登录错误:', error);
+            } finally {
+                clearTimeout(timeoutTimer);
+                // 登录失败时释放标记，允许用户重新提交；成功时保持锁定直到跳转
+                if (!loginSucceeded) {
+                    unlockLoginBtn();
+                }
             }
         });
         

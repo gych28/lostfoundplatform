@@ -12,6 +12,10 @@ import com.whut.lostfound.service.UserService;
 import com.whut.lostfound.util.JwtUtil;
 import com.whut.lostfound.util.PasswordUtil;
 
+import java.util.Locale;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+
 @Service
 public class UserServiceImpl implements UserService {
 
@@ -20,6 +24,12 @@ public class UserServiceImpl implements UserService {
 
     @Autowired
     private JwtUtil jwtUtil;
+
+    /**
+     * 正在处理中的登录请求（按用户名去重）。
+     * 同一账号同一时刻只允许一个登录请求在途，防止快速连点并发签发多个 Token。
+     */
+    private final Set<String> loginsInFlight = ConcurrentHashMap.newKeySet();
 
     @Override
     public User findById(Long id) {
@@ -54,15 +64,33 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public String login(LoginRequest request) {
-        User user = findByUsername(request.getUsername());
-        if (user == null) {
+        String username = request.getUsername();
+        if (username == null || username.trim().isEmpty()) {
             throw new BusinessException("用户名或密码错误");
         }
 
-        if (!PasswordUtil.matches(request.getPassword(), user.getPassword())) {
-            throw new BusinessException("用户名或密码错误");
-        }
+        // 锁键归一化：user 表使用 utf8mb4_unicode_ci 排序规则（大小写不敏感、忽略尾随空格），
+        // 这里做同样的归一化，避免 "Alice" / "alice " 被当成两个账号各签发一个 Token
+        String lockKey = username.trim().toLowerCase(Locale.ROOT);
 
-        return jwtUtil.generateToken(user.getId(), user.getUsername());
+        // 并发保护：同一账号已有登录请求在途时，直接拒绝本次请求
+        if (!loginsInFlight.add(lockKey)) {
+            throw new BusinessException(409, "登录请求正在处理中，请勿重复提交");
+        }
+        try {
+            User user = findByUsername(username);
+            if (user == null) {
+                throw new BusinessException("用户名或密码错误");
+            }
+
+            if (!PasswordUtil.matches(request.getPassword(), user.getPassword())) {
+                throw new BusinessException("用户名或密码错误");
+            }
+
+            return jwtUtil.generateToken(user.getId(), user.getUsername());
+        } finally {
+            // 请求结束（无论成功或异常）都释放占用，允许后续正常登录
+            loginsInFlight.remove(lockKey);
+        }
     }
 }
