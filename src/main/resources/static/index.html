@@ -164,6 +164,8 @@
             if (loginInFlight) {
                 return;
             }
+            // 每次提交尝试都重置成功标记，避免上一次成功留下的状态让本次失败无法解锁
+            loginSucceeded = false;
             loginInFlight = true;
             loginBtn.disabled = true;
             loginBtn.textContent = '登录中...';
@@ -174,12 +176,6 @@
             // 请求超时兜底：避免 fetch 悬挂导致按钮永久停在"登录中..."
             const controller = new AbortController();
             const timeoutTimer = setTimeout(() => controller.abort(), LOGIN_TIMEOUT_MS);
-            // 跳转兜底：若跳转被浏览器阻止而停留本页，10 秒后解锁，允许重新登录
-            const unlockFallbackTimer = setTimeout(() => {
-                if (loginSucceeded && window.location.pathname.indexOf('dashboard.html') === -1) {
-                    unlockLoginBtn();
-                }
-            }, LOGIN_TIMEOUT_MS);
 
             try {
                 const response = await fetch('http://localhost:8080/api/auth/login', {
@@ -201,6 +197,13 @@
 
                     // 登录成功后保持锁定，避免跳转前再次提交覆盖 Token
                     loginSucceeded = true;
+                    // 跳转兜底：若跳转被浏览器阻止而停留本页，10 秒后解锁，允许重新登录
+                    // 只在成功分支创建，避免早先失败尝试留下的定时器干扰本次 1.5 秒跳转窗口
+                    setTimeout(() => {
+                        if (loginSucceeded && window.location.pathname.indexOf('dashboard.html') === -1) {
+                            unlockLoginBtn();
+                        }
+                    }, LOGIN_TIMEOUT_MS);
                     setTimeout(() => {
                         window.location.href = 'dashboard.html';
                     }, 1500);
